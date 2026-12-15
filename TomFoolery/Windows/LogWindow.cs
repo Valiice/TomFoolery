@@ -7,7 +7,6 @@ namespace TomFoolery.Windows;
 public class LogWindow : Window
 {
     private const float MinWidth = 220;
-    private const float MaxHeight = 400;
 
     private readonly Prankster prankster;
 
@@ -15,7 +14,7 @@ public class LogWindow : Window
         : base("TomFoolery log###TomFooleryLog", Theme.CardFlags)
     {
         this.prankster = prankster;
-        this.SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(MinWidth, 0), MaximumSize = new Vector2(float.MaxValue, MaxHeight) };
+        this.SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(MinWidth, 0), MaximumSize = new Vector2(float.MaxValue) };
     }
 
     public override void PreDraw() => Theme.PushWindow();
