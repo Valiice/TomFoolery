@@ -6,7 +6,7 @@ namespace TomFoolery;
 
 public sealed class Prankster : IDisposable
 {
-    private const int RecentCapacity = 5;
+    private const int RecentCapacity = 20;
 
     private readonly Configuration config;
     private readonly TargetPicker picker = new();
@@ -131,7 +131,7 @@ public sealed class Prankster : IDisposable
         Services.TargetManager.Target = player;
         this.lastSetAt = DateTime.UtcNow;
         this.lastSetId = id;
-        this.Remember(player.Name.TextValue);
+        this.Remember($"{player.Name.TextValue}@{player.HomeWorld.Value.Name.ExtractText()}");
         if (!Diagnostics.Enabled)
             return;
 

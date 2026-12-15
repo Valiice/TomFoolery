@@ -69,6 +69,18 @@ internal static class Theme
     public static ImRaii.StyleDisposable ControlStyle() =>
         ImRaii.PushStyle(ImGuiStyleVar.FrameRounding, 5 * ImGuiHelpers.GlobalScale);
 
+    public static void CloseHeader(string title, ref bool open, string closeHint)
+    {
+        ImGui.TextColored(Muted, title);
+        ImGui.SameLine();
+        float width;
+        using (ImRaii.PushFont(UiBuilder.IconFont))
+            width = ImGui.CalcTextSize(Times).X + (ImGui.GetStyle().FramePadding.X * 2);
+        ImGui.SetCursorPosX(Math.Max(ImGui.GetCursorPosX(), ImGui.GetWindowWidth() - ImGui.GetStyle().WindowPadding.X - width));
+        if (HeaderButton(Times, closeHint))
+            open = false;
+    }
+
     public static bool Header(string title, ref bool open, string closeHint, bool showLinks)
     {
         ImGui.TextColored(Muted, title);
