@@ -5,7 +5,7 @@
 [![GitHub License](https://img.shields.io/github/license/Valiice/TomFoolery?style=flat-square&color=orange)](LICENSE.md)
 [![GitHub Issues](https://img.shields.io/github/issues/Valiice/TomFoolery?style=flat-square)](https://github.com/Valiice/TomFoolery/issues)
 [![Download Latest Zip](https://img.shields.io/badge/Download-Latest%20Zip-blue?style=flat-square)](https://github.com/Valiice/TomFoolery/releases/latest/download/TomFoolery.zip)
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/bvsj3ZDWpF)
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/u3fNw7Mqrc)
 
 Say hello to everyone running Peeping Tom.
 
@@ -63,7 +63,7 @@ Players who are in combat are skipped, because Peeping Tom ignores them by defau
 
 ## Help and support
 
-Questions, bug reports and ideas are welcome on Discord: [join Vali's Plugins](https://discord.gg/bvsj3ZDWpF).
+Questions, bug reports and ideas are welcome on Discord: [join Vali's Plugins](https://discord.gg/u3fNw7Mqrc).
 
 The plugin is free and stays free. If you want to say thanks, you can [buy me a coffee on Ko-fi](https://ko-fi.com/valiice). A donation is only a thank-you and buys nothing extra.
 
