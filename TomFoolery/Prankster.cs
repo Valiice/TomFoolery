@@ -17,6 +17,7 @@ public sealed class Prankster : IDisposable
     private TimeSpan elapsed;
     private TimeSpan hold;
     private DateTime lastSetAt;
+    private ulong? lastSetId;
     private ulong lastEcho;
     private string lastCandidateTrace = string.Empty;
 
@@ -56,7 +57,8 @@ public sealed class Prankster : IDisposable
         this.Active = false;
         this.StopReason = reason;
         this.players.Clear();
-        Services.TargetManager.Target = null;
+        if (Services.TargetManager.Target?.GameObjectId == this.lastSetId)
+            Services.TargetManager.Target = null;
         Diagnostics.Event($"off: {reason}, {this.Targeted} targeted");
     }
 
@@ -79,7 +81,7 @@ public sealed class Prankster : IDisposable
             return;
         }
 
-        if (Services.Condition[ConditionFlag.BoundByDuty])
+        if (Services.Condition[ConditionFlag.BoundByDuty] || Services.Condition[ConditionFlag.BoundByDuty56] || Services.Condition[ConditionFlag.BoundByDuty95])
         {
             this.Stop("in a duty");
             return;
@@ -105,10 +107,11 @@ public sealed class Prankster : IDisposable
         if (pick.Id is not { } id)
             return;
 
-        var index = this.candidates.FindIndex(c => c.Id == id);
+        var index = this.IndexOf(id);
         var player = this.players[index];
         Services.TargetManager.Target = player;
         this.lastSetAt = DateTime.UtcNow;
+        this.lastSetId = id;
         if (!Diagnostics.Enabled)
             return;
 
@@ -123,7 +126,7 @@ public sealed class Prankster : IDisposable
         this.players.Clear();
         foreach (var obj in Services.ObjectTable.PlayerObjects)
         {
-            if (obj is not IPlayerCharacter player || player.GameObjectId == local.GameObjectId || player.StatusFlags.HasFlag(StatusFlags.InCombat))
+            if (obj is not IPlayerCharacter player || player.GameObjectId == local.GameObjectId || !player.IsTargetable || player.StatusFlags.HasFlag(StatusFlags.InCombat))
                 continue;
 
             var distance = Vector3.Distance(local.Position, player.Position);
