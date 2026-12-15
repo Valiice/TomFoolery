@@ -51,7 +51,7 @@ public sealed class Plugin : IDalamudPlugin
             });
             this.devBridge = new DevBridge(
                 "TomFoolery",
-                () => new { windowOpen = this.mainWindow.IsOpen, changelogOpen = this.changelogWindow.IsOpen, lastSeen = config.LastSeenVersion, discordDismissed = config.DiscordNoticeDismissed, trace = Diagnostics.Enabled, active = this.prankster.Active, targeted = this.prankster.Targeted, fresh = this.prankster.Fresh, stopReason = this.prankster.StopReason },
+                () => new { windowOpen = this.mainWindow.IsOpen, changelogOpen = this.changelogWindow.IsOpen, lastSeen = config.LastSeenVersion, discordDismissed = config.DiscordNoticeDismissed, trace = Diagnostics.Enabled, active = this.prankster.Active, unique = this.prankster.Unique, recent = this.prankster.Recent, loop = config.Loop, holdMs = config.HoldMs, fresh = this.prankster.Fresh, stopReason = this.prankster.StopReason },
                 new Dictionary<string, Action>
                 {
                     ["open"] = this.OpenMain,
@@ -63,6 +63,8 @@ public sealed class Plugin : IDalamudPlugin
                     ["trace-off"] = () => Diagnostics.Enabled = false,
                     ["on"] = this.prankster.Start,
                     ["off"] = () => this.prankster.Stop("dev bridge"),
+                    ["loop-on"] = () => config.Loop = true,
+                    ["loop-off"] = () => config.Loop = false,
                 });
         }
         catch

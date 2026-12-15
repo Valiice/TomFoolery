@@ -8,9 +8,10 @@ public sealed class TargetPicker
 {
     private readonly Dictionary<ulong, DateTime> done = [];
     private readonly List<ulong> expired = [];
+    private readonly HashSet<ulong> seen = [];
     private ulong? last;
 
-    public int Targeted { get; private set; }
+    public int Unique => this.seen.Count;
 
     public Pick Next(IReadOnlyList<Candidate> candidates, DateTime now, TimeSpan forgetAfter, bool loop)
     {
@@ -32,7 +33,7 @@ public sealed class TargetPicker
 
         this.done[pick.Id] = now;
         this.last = pick.Id;
-        this.Targeted++;
+        this.seen.Add(pick.Id);
         return new Pick(pick.Id, fresh - 1, restarted);
     }
 
@@ -40,7 +41,7 @@ public sealed class TargetPicker
     {
         this.done.Clear();
         this.last = null;
-        this.Targeted = 0;
+        this.seen.Clear();
     }
 
     private Candidate? Nearest(IReadOnlyList<Candidate> candidates, ulong? skip, out int fresh)

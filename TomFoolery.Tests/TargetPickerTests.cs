@@ -82,14 +82,24 @@ public class TargetPickerTests
         Assert.Equal(2, new TargetPicker().Next([new(1, 5), new(2, 6), new(3, 7)], T0, Ten, false).Fresh);
 
     [Fact]
-    public void CountsSessionTotalAndResets()
+    public void CountsEachPlayerOnceAndResets()
     {
         var picker = new TargetPicker();
-        picker.Next([new(1, 5)], T0, Ten, true);
-        picker.Next([new(1, 5)], T0, Ten, true);
-        Assert.Equal(2, picker.Targeted);
+        Candidate[] nearby = [new(1, 5), new(2, 9)];
+        for (var i = 0; i < 5; i++)
+            picker.Next(nearby, T0, Ten, true);
+        Assert.Equal(2, picker.Unique);
         picker.Reset();
-        Assert.Equal(0, picker.Targeted);
-        Assert.Equal(1ul, picker.Next([new(1, 5), new(2, 9)], T0, Ten, false).Id);
+        Assert.Equal(0, picker.Unique);
+        Assert.Equal(1ul, picker.Next(nearby, T0, Ten, false).Id);
+    }
+
+    [Fact]
+    public void ForgottenPlayerIsNotCountedAgain()
+    {
+        var picker = new TargetPicker();
+        picker.Next([new(1, 5)], T0, Ten, false);
+        picker.Next([new(1, 5)], T0.AddMinutes(11), Ten, false);
+        Assert.Equal(1, picker.Unique);
     }
 }
