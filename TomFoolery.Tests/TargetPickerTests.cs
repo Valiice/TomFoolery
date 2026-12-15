@@ -82,16 +82,23 @@ public class TargetPickerTests
         Assert.Equal(2, new TargetPicker().Next([new(1, 5), new(2, 6), new(3, 7)], T0, Ten, false).Fresh);
 
     [Fact]
-    public void CountsEachPlayerOnceAndResets()
+    public void CountsEachPlayerOnce()
     {
         var picker = new TargetPicker();
         Candidate[] nearby = [new(1, 5), new(2, 9)];
         for (var i = 0; i < 5; i++)
             picker.Next(nearby, T0, Ten, true);
         Assert.Equal(2, picker.Unique);
-        picker.Reset();
+    }
+
+    [Fact]
+    public void NewRunResetsCountButRemembersWhoIsDone()
+    {
+        var picker = new TargetPicker();
+        picker.Next([new(1, 5)], T0, Ten, false);
+        picker.NewRun();
         Assert.Equal(0, picker.Unique);
-        Assert.Equal(1ul, picker.Next(nearby, T0, Ten, false).Id);
+        Assert.Null(picker.Next([new(1, 5)], T0.AddMinutes(1), Ten, false).Id);
     }
 
     [Fact]
@@ -101,5 +108,15 @@ public class TargetPickerTests
         picker.Next([new(1, 5)], T0, Ten, false);
         picker.Next([new(1, 5)], T0.AddMinutes(11), Ten, false);
         Assert.Equal(1, picker.Unique);
+    }
+
+    [Fact]
+    public void ResetForgetsEveryone()
+    {
+        var picker = new TargetPicker();
+        picker.Next([new(1, 5)], T0, Ten, false);
+        picker.Reset();
+        Assert.Equal(0, picker.Unique);
+        Assert.Equal(1ul, picker.Next([new(1, 5)], T0, Ten, false).Id);
     }
 }

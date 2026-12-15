@@ -30,6 +30,8 @@ Not on the official repo. Alternatively, build with `dotnet build TomFoolery/Tom
 
 The window shows whether it is running, how many different players you have targeted this run and how many players nearby have not been targeted yet. The **Log** button opens a small window with the last 20 players you targeted and their home world.
 
+Stopping and starting again does not make it forget anyone. A player you already targeted is left alone until the forget timer runs out, even across runs. The **Clear** button forgets everyone at once, so they can all be targeted again.
+
 When everyone in range has had their turn, the plugin lets go of your target and waits for someone new to come along.
 
 ## Settings

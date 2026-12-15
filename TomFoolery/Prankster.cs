@@ -12,7 +12,7 @@ public sealed class Prankster : IDisposable
     private readonly TargetPicker picker = new();
     private readonly NearbyPlayers nearby = new();
     private readonly Random rng = new();
-    private readonly List<string> recent = new(RecentCapacity);
+    private readonly RecentNames recent = new(RecentCapacity);
     private TimeSpan elapsed;
     private TimeSpan hold;
     private DateTime lastSetAt;
@@ -26,7 +26,7 @@ public sealed class Prankster : IDisposable
 
     public int Unique => this.picker.Unique;
 
-    public IReadOnlyList<string> Recent => this.recent;
+    public IReadOnlyList<string> Recent => this.recent.Items;
 
     public int Fresh { get; private set; }
 
@@ -48,8 +48,7 @@ public sealed class Prankster : IDisposable
         this.Active = true;
         this.StopReason = null;
         this.Fresh = 0;
-        this.picker.Reset();
-        this.recent.Clear();
+        this.picker.NewRun();
         this.elapsed = TimeSpan.Zero;
         this.hold = this.NextHold();
         Services.Condition.ConditionChange += this.OnConditionChange;
@@ -71,6 +70,14 @@ public sealed class Prankster : IDisposable
         this.nearby.Clear();
         this.ReleaseTarget();
         Diagnostics.Event($"off: {reason}, {this.Unique} unique players");
+    }
+
+    public void Clear()
+    {
+        this.picker.Reset();
+        this.recent.Clear();
+        this.Fresh = 0;
+        Diagnostics.Event("cleared");
     }
 
     public void Dispose() => this.Stop("unload");
@@ -127,24 +134,20 @@ public sealed class Prankster : IDisposable
             return;
         }
 
+        if (Services.TargetManager.Target?.GameObjectId == id)
+            return;
+
         var (player, distance) = this.nearby.Get(id);
         Services.TargetManager.Target = player;
         this.lastSetAt = DateTime.UtcNow;
         this.lastSetId = id;
-        this.Remember($"{player.Name.TextValue}@{player.HomeWorld.Value.Name.ExtractText()}");
+        this.recent.Add($"{player.Name.TextValue}@{player.HomeWorld.Value.Name.ExtractText()}");
         if (!Diagnostics.Enabled)
             return;
 
         if (pick.Restarted)
             Diagnostics.Event("loop restart");
         Diagnostics.Event($"target {player.Name} {distance:0}y fresh {pick.Fresh} next hold {this.hold.TotalMilliseconds:0}ms");
-    }
-
-    private void Remember(string name)
-    {
-        if (!this.recent.Remove(name) && this.recent.Count == RecentCapacity)
-            this.recent.RemoveAt(RecentCapacity - 1);
-        this.recent.Insert(0, name);
     }
 
     private void ReleaseTarget()

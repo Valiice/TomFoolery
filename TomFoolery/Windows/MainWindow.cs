@@ -102,6 +102,12 @@ public class MainWindow : Window
         ImGui.SameLine();
         if (ImGui.SmallButton("Log"))
             this.log.Toggle();
+
+        ImGui.SameLine();
+        if (ImGui.SmallButton("Clear"))
+            this.prankster.Clear();
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip("Forget everyone targeted so far, so they can be targeted again.");
     }
 
     private void DrawSettings()
