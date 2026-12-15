@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="TomFoolery.Core/TomFoolery.Core.csproj" />
+  <Project Path="TomFoolery.Tests/TomFoolery.Tests.csproj" />
+  <Project Path="TomFoolery/TomFoolery.csproj" />
+</Solution>
