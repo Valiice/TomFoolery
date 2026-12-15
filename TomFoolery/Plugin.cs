@@ -12,6 +12,7 @@ public sealed class Plugin : IDalamudPlugin
 
     private readonly WindowSystem windowSystem = new("TomFoolery");
     private readonly MainWindow mainWindow;
+    private readonly LogWindow logWindow;
     private readonly ChangelogWindow changelogWindow;
     private readonly Prankster prankster;
     private DevBridge? devBridge;
@@ -28,8 +29,10 @@ public sealed class Plugin : IDalamudPlugin
         var seenUpTo = releases.Select(r => r.Version).Append(current).Max()!;
         this.changelogWindow = new ChangelogWindow(releases, config, () => MarkSeen(config, seenUpTo));
         this.prankster = new Prankster(config);
-        this.mainWindow = new MainWindow(config, this.prankster);
+        this.logWindow = new LogWindow(this.prankster);
+        this.mainWindow = new MainWindow(config, this.prankster, this.logWindow);
         this.windowSystem.AddWindow(this.mainWindow);
+        this.windowSystem.AddWindow(this.logWindow);
         this.windowSystem.AddWindow(this.changelogWindow);
 
         var unseen = Changelog.Unseen(releases, config.LastSeenVersion, freshInstall: pluginInterface.Reason == PluginLoadReason.Installer);
@@ -56,6 +59,7 @@ public sealed class Plugin : IDalamudPlugin
                 {
                     ["open"] = this.OpenMain,
                     ["close"] = () => this.mainWindow.IsOpen = false,
+                    ["log"] = this.logWindow.Toggle,
                     ["changelog"] = () => this.changelogWindow.Show(releases),
                     ["close-changelog"] = () => this.changelogWindow.IsOpen = false,
                     ["discord-reset"] = () => config.DiscordNoticeDismissed = false,

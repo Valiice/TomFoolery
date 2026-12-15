@@ -16,6 +16,7 @@ public class MainWindow : Window
 
     private readonly Configuration config;
     private readonly Prankster prankster;
+    private readonly LogWindow log;
     private bool showSettings;
     private bool saveQueued;
     private int shownUnique = -1;
@@ -23,11 +24,12 @@ public class MainWindow : Window
     private string uniqueText = string.Empty;
     private string freshText = string.Empty;
 
-    public MainWindow(Configuration config, Prankster prankster)
+    public MainWindow(Configuration config, Prankster prankster, LogWindow log)
         : base("TomFoolery###TomFooleryMain", Theme.CardFlags)
     {
         this.config = config;
         this.prankster = prankster;
+        this.log = log;
         this.SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(MinWidth, 0), MaximumSize = new Vector2(float.MaxValue) };
     }
 
@@ -97,9 +99,9 @@ public class MainWindow : Window
             Theme.Pill(this.freshText, Theme.Amber);
         }
 
-        var recent = this.prankster.Recent;
-        for (var i = 0; i < recent.Count; i++)
-            ImGui.TextColored(Theme.Muted, recent[i]);
+        ImGui.SameLine();
+        if (ImGui.SmallButton("Log"))
+            this.log.Toggle();
     }
 
     private void DrawSettings()
