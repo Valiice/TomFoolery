@@ -16,6 +16,7 @@ public class MainWindow : Window
     private readonly Configuration config;
     private readonly Prankster prankster;
     private bool showSettings;
+    private bool saveQueued;
     private int shownTargeted = -1;
     private int shownFresh = -1;
     private string targetedText = string.Empty;
@@ -124,59 +125,65 @@ public class MainWindow : Window
     private void DrawTargetingSettings()
     {
         var hold = this.config.HoldMs;
-        if (ImGui.SliderInt("Hold time (ms)", ref hold, Configuration.MinHoldMs, Configuration.MaxHoldMs) | Theme.ResetOnRightClick(ref hold, Configuration.DefaultHoldMs))
-        {
+        if (this.SliderInt("Hold time (ms)", ref hold, Configuration.MinHoldMs, Configuration.MaxHoldMs, Configuration.DefaultHoldMs))
             this.config.HoldMs = hold;
-            this.config.Save();
-        }
 
         var human = this.config.HumanTiming;
-        if (ImGui.Checkbox("Human-like timing", ref human))
-        {
+        if (this.Checkbox("Human-like timing", ref human, "Randomly varies each hold so it never ticks at a steady beat."))
             this.config.HumanTiming = human;
-            this.config.Save();
-        }
 
-        if (ImGui.IsItemHovered())
-            ImGui.SetTooltip("Randomly varies each hold so it never ticks at a steady beat.");
-
-        using (ImRaii.Disabled(!this.config.HumanTiming))
+        using (ImRaii.Disabled(!human))
         {
             var jitter = this.config.JitterPercent;
-            if (ImGui.SliderInt("Jitter (%)", ref jitter, 0, 100) | Theme.ResetOnRightClick(ref jitter, Configuration.DefaultJitterPercent))
-            {
+            if (this.SliderInt("Jitter (%)", ref jitter, 0, 100, Configuration.DefaultJitterPercent))
                 this.config.JitterPercent = jitter;
-                this.config.Save();
-            }
         }
 
         var range = this.config.Range;
-        if (ImGui.SliderFloat("Range (yalms)", ref range, Configuration.MinRange, Configuration.MaxRange, "%.0f") | Theme.ResetOnRightClick(ref range, Configuration.DefaultRange))
-        {
+        var rangeChanged = ImGui.SliderFloat("Range (yalms)", ref range, Configuration.MinRange, Configuration.MaxRange, "%.0f");
+        if (this.Committed(rangeChanged, Theme.ResetOnRightClick(ref range, Configuration.DefaultRange)))
             this.config.Range = range;
-            this.config.Save();
-        }
 
         var loop = this.config.Loop;
-        if (ImGui.Checkbox("Loop", ref loop))
-        {
+        if (this.Checkbox("Loop", ref loop, "Start over once everyone in range has been targeted."))
             this.config.Loop = loop;
-            this.config.Save();
-        }
 
-        if (ImGui.IsItemHovered())
-            ImGui.SetTooltip("Start over once everyone in range has been targeted.");
-
-        using (ImRaii.Disabled(this.config.Loop))
+        using (ImRaii.Disabled(loop))
         {
             var forget = this.config.ForgetMinutes;
-            if (ImGui.SliderInt("Forget after (min)", ref forget, Configuration.MinForgetMinutes, Configuration.MaxForgetMinutes) | Theme.ResetOnRightClick(ref forget, Configuration.DefaultForgetMinutes))
-            {
+            if (this.SliderInt("Forget after (min)", ref forget, Configuration.MinForgetMinutes, Configuration.MaxForgetMinutes, Configuration.DefaultForgetMinutes))
                 this.config.ForgetMinutes = forget;
-                this.config.Save();
-            }
+        }
+
+        if (this.saveQueued)
+        {
+            this.saveQueued = false;
+            this.config.Save();
         }
 
         ImGui.Separator();
+    }
+
+    private bool SliderInt(string label, ref int value, int min, int max, int fallback)
+    {
+        var changed = ImGui.SliderInt(label, ref value, min, max);
+        return this.Committed(changed, Theme.ResetOnRightClick(ref value, fallback));
+    }
+
+    // Saves once the drag ends instead of writing the config file every frame of it.
+    private bool Committed(bool changed, bool reset)
+    {
+        this.saveQueued |= reset || ImGui.IsItemDeactivatedAfterEdit();
+        return changed || reset;
+    }
+
+    private bool Checkbox(string label, ref bool value, string tooltip)
+    {
+        var changed = ImGui.Checkbox(label, ref value);
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip(tooltip);
+
+        this.saveQueued |= changed;
+        return changed;
     }
 }
