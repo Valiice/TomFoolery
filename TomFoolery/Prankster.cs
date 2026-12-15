@@ -63,8 +63,7 @@ public sealed class Prankster : IDisposable
         this.Active = false;
         this.StopReason = reason;
         this.nearby.Clear();
-        if (Services.TargetManager.Target?.GameObjectId == this.lastSetId)
-            Services.TargetManager.Target = null;
+        this.ReleaseTarget();
         Diagnostics.Event($"off: {reason}, {this.Targeted} targeted");
     }
 
@@ -117,7 +116,10 @@ public sealed class Prankster : IDisposable
         if (Diagnostics.Enabled)
             Diagnostics.Changed(ref this.lastNearbyTrace, this.nearby.Candidates.Count == 0 ? "no players in range" : "players in range");
         if (pick.Id is not { } id)
+        {
+            this.ReleaseTarget();
             return;
+        }
 
         var (player, distance) = this.nearby.Get(id);
         Services.TargetManager.Target = player;
@@ -129,6 +131,17 @@ public sealed class Prankster : IDisposable
         if (pick.Restarted)
             Diagnostics.Event("loop restart");
         Diagnostics.Event($"target {player.Name} {distance:0}y fresh {pick.Fresh} next hold {this.hold.TotalMilliseconds:0}ms");
+    }
+
+    private void ReleaseTarget()
+    {
+        if (this.lastSetId is null)
+            return;
+
+        if (Services.TargetManager.Target?.GameObjectId == this.lastSetId)
+            Services.TargetManager.Target = null;
+        this.lastSetId = null;
+        Diagnostics.Event("released target");
     }
 
     private void TraceEcho()
