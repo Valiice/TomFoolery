@@ -10,6 +10,7 @@ public class MainWindow : Window
 {
     private const float MinWidth = 260;
     private const float NoticeWidth = 300;
+    private const float HoldDragSpeed = 2;
 
     private static readonly string Title = "TomFoolery".ToUpperInvariant();
 
@@ -125,7 +126,7 @@ public class MainWindow : Window
     private void DrawTargetingSettings()
     {
         var hold = this.config.HoldMs;
-        if (this.SliderInt("Hold time (ms)", ref hold, Configuration.MinHoldMs, Configuration.MaxHoldMs, Configuration.DefaultHoldMs))
+        if (this.DragInt("Hold time (ms)", ref hold, HoldDragSpeed, Configuration.MinHoldMs, Configuration.MaxHoldMs, Configuration.DefaultHoldMs))
             this.config.HoldMs = hold;
 
         var human = this.config.HumanTiming;
@@ -140,9 +141,9 @@ public class MainWindow : Window
         }
 
         var range = this.config.Range;
-        var rangeChanged = ImGui.SliderFloat("Range (yalms)", ref range, Configuration.MinRange, Configuration.MaxRange, "%.0f");
+        var rangeChanged = ImGui.SliderFloat("Range (yalms)", ref range, Configuration.MinRange, Configuration.MaxRange, "%.0f", ImGuiSliderFlags.AlwaysClamp);
         if (this.Committed(rangeChanged, Theme.ResetOnRightClick(ref range, Configuration.DefaultRange)))
-            this.config.Range = range;
+            this.config.Range = MathF.Round(range);
 
         var loop = this.config.Loop;
         if (this.Checkbox("Loop", ref loop, "Start over once everyone in range has been targeted."))
@@ -166,7 +167,13 @@ public class MainWindow : Window
 
     private bool SliderInt(string label, ref int value, int min, int max, int fallback)
     {
-        var changed = ImGui.SliderInt(label, ref value, min, max);
+        var changed = ImGui.SliderInt(label, ref value, min, max, "%d", ImGuiSliderFlags.AlwaysClamp);
+        return this.Committed(changed, Theme.ResetOnRightClick(ref value, fallback));
+    }
+
+    private bool DragInt(string label, ref int value, float speed, int min, int max, int fallback)
+    {
+        var changed = ImGui.DragInt(label, ref value, speed, min, max, "%d", ImGuiSliderFlags.AlwaysClamp);
         return this.Committed(changed, Theme.ResetOnRightClick(ref value, fallback));
     }
 
