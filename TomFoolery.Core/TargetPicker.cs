@@ -37,6 +37,8 @@ public sealed class TargetPicker
         return new Pick(pick.Id, fresh - 1, restarted);
     }
 
+    public void NewRun() => this.seen.Clear();
+
     public void Reset()
     {
         this.done.Clear();

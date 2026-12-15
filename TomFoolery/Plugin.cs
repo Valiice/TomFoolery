@@ -60,6 +60,7 @@ public sealed class Plugin : IDalamudPlugin
                     ["open"] = this.OpenMain,
                     ["close"] = () => this.mainWindow.IsOpen = false,
                     ["log"] = this.logWindow.Toggle,
+                    ["clear"] = this.prankster.Clear,
                     ["changelog"] = () => this.changelogWindow.Show(releases),
                     ["close-changelog"] = () => this.changelogWindow.IsOpen = false,
                     ["discord-reset"] = () => config.DiscordNoticeDismissed = false,
