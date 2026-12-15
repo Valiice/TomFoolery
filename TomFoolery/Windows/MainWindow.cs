@@ -18,9 +18,9 @@ public class MainWindow : Window
     private readonly Prankster prankster;
     private bool showSettings;
     private bool saveQueued;
-    private int shownTargeted = -1;
+    private int shownUnique = -1;
     private int shownFresh = -1;
-    private string targetedText = string.Empty;
+    private string uniqueText = string.Empty;
     private string freshText = string.Empty;
 
     public MainWindow(Configuration config, Prankster prankster)
@@ -78,24 +78,28 @@ public class MainWindow : Window
             Theme.Pill("off", Theme.Muted, this.prankster.StopReason);
 
         ImGui.SameLine();
-        if (this.shownTargeted != this.prankster.Targeted)
+        if (this.shownUnique != this.prankster.Unique)
         {
-            this.shownTargeted = this.prankster.Targeted;
-            this.targetedText = $"{this.shownTargeted} targeted";
+            this.shownUnique = this.prankster.Unique;
+            this.uniqueText = this.shownUnique == 1 ? "1 player" : $"{this.shownUnique} players";
         }
 
-        Theme.Pill(this.targetedText, Theme.Blue);
-        if (!this.prankster.Active)
-            return;
-
-        ImGui.SameLine();
-        if (this.shownFresh != this.prankster.Fresh)
+        Theme.Pill(this.uniqueText, Theme.Blue, "Different players targeted this run.");
+        if (this.prankster.Active)
         {
-            this.shownFresh = this.prankster.Fresh;
-            this.freshText = $"{this.shownFresh} new nearby";
+            ImGui.SameLine();
+            if (this.shownFresh != this.prankster.Fresh)
+            {
+                this.shownFresh = this.prankster.Fresh;
+                this.freshText = $"{this.shownFresh} new nearby";
+            }
+
+            Theme.Pill(this.freshText, Theme.Amber);
         }
 
-        Theme.Pill(this.freshText, Theme.Amber);
+        var recent = this.prankster.Recent;
+        for (var i = 0; i < recent.Count; i++)
+            ImGui.TextColored(Theme.Muted, recent[i]);
     }
 
     private void DrawSettings()
