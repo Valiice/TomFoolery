@@ -1,0 +1,10 @@
+{
+  "Name": "TomFoolery",
+  "InternalName": "TomFoolery",
+  "Author": "Vali",
+  "Punchline": "Target everyone nearby, for Peeping Tom users to enjoy.",
+  "Description": "Joke plugin. Hard-targets nearby players one after another so you show up in their Peeping Tom lists. Use /tomfoolery to open it.",
+  "ApplicableVersion": "any",
+  "RepoUrl": "https://github.com/Valiice/TomFoolery",
+  "Tags": ["fun", "joke", "target"]
+}
